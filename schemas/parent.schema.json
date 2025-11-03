@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Parent Configuration",
+  "description": "Orchestrator parent.yaml 配置 schema",
+  "type": "object",
+  "required": ["global", "services"],
+  "properties": {
+    "global": {
+      "type": "object",
+      "properties": {
+        "workdir": {
+          "type": "string",
+          "description": "工作目錄路徑"
+        },
+        "vrf": {
+          "type": "string",
+          "description": "VRF 名稱"
+        },
+        "env": {
+          "type": "object",
+          "description": "全局環境變數",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "templates": {
+      "type": "object",
+      "description": "模板註冊表",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "computed": {
+      "type": "object",
+      "description": "計算字段定義",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["fn"],
+        "properties": {
+          "fn": {
+            "type": "string",
+            "description": "計算函數名稱"
+          },
+          "args": {
+            "description": "函數參數"
+          }
+        }
+      }
+    },
+    "services": {
+      "type": "object",
+      "description": "服務配置",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["template", "output", "exec"],
+        "properties": {
+          "template": {
+            "type": "string",
+            "description": "模板名稱"
+          },
+          "output": {
+            "type": "string",
+            "description": "輸出文件路徑"
+          },
+          "vars": {
+            "type": "object",
+            "description": "模板變數"
+          },
+          "exec": {
+            "type": "object",
+            "required": ["cmd"],
+            "properties": {
+              "cmd": {
+                "oneOf": [
+                  {"type": "string"},
+                  {"type": "array", "items": {"type": "string"}}
+                ],
+                "description": "執行命令"
+              },
+              "vrf": {
+                "type": "boolean",
+                "description": "是否使用 VRF"
+              },
+              "env": {
+                "type": "object",
+                "description": "服務特定環境變數"
+              },
+              "env_from_file": {
+                "type": "string",
+                "description": "從文件加載環境變數"
+              }
+            }
+          },
+          "start_when": {
+            "type": "object",
+            "properties": {
+              "depends_on": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "依賴的服務"
+              },
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["type"],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["confirm", "iface_up", "file_exists", "tcp_listen", "http_ready", "delay"]
+                    }
+                  }
+                },
+                "description": "啟動條件"
+              },
+              "strategy": {
+                "type": "string",
+                "enum": ["all", "any"],
+                "description": "條件策略"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

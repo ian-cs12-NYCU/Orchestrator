@@ -1,0 +1,94 @@
+global:
+  workdir: /home/vagrant/project
+  vrf: vrf0000000001
+  env:
+    DN_SERVER: 10.201.0.123
+
+templates:
+  packet_rusher: templates/packet_rusher.j2
+  monitor: templates/monitor.j2
+  locust_env: templates/locust.env.j2
+
+computed:
+  ue_pool:
+    fn: ip_range
+    args:
+      start: 10.60.0.1
+      count: 254
+  monitor_ifaces:
+    fn: concat_list
+    args:
+      items:
+        - "{{ services.packet_rusher.vars.ifname }}"
+        - n6uplink0
+
+services:
+  packet_rusher:
+    template: packet_rusher
+    output: generated/packet_rusher.yaml
+    vars:
+      ifname: val0000000001
+      ue_pool: "{{ computed.ue_pool }}"
+      extra_args: ""
+    exec:
+      cmd:
+        - /usr/local/bin/packetrusher
+        - --config
+        - "{{ services.packet_rusher.output }}"
+      vrf: true
+      env: {}
+    start_when:
+      depends_on: []
+      conditions:
+        - type: confirm
+          message: "啟動 PacketRusher？"
+
+  monitor:
+    template: monitor
+    output: generated/monitor.yaml
+    vars:
+      ifaces: "{{ computed.monitor_ifaces }}"
+      interval_ms: 500
+      extra_args: ""
+    exec:
+      cmd:
+        - /usr/local/bin/iface_monitor
+        - --config
+        - "{{ services.monitor.output }}"
+      vrf: false
+      env: {}
+    start_when:
+      depends_on:
+        - packet_rusher
+      conditions:
+        - type: iface_up
+          ifname: "{{ services.packet_rusher.vars.ifname }}"
+          timeout_sec: 60
+
+  locust:
+    template: locust_env
+    output: generated/locust.env
+    vars:
+      users: 50
+      spawn_rate: 20
+      run_time: "30m"
+      host: "http://{{ env.DN_SERVER }}"
+    exec:
+      cmd:
+        - /home/vagrant/.venv/bin/locust
+        - -f
+        - "{{ global.workdir }}/locustfile.py"
+        - --host
+        - "{{ services.locust.vars.host }}"
+        - --headless
+      vrf: true
+      env_from_file: "{{ services.locust.output }}"
+    start_when:
+      depends_on:
+        - packet_rusher
+      conditions:
+        - type: confirm
+          message: "開始壓測？"
+        - type: http_ready
+          url: "{{ services.locust.vars.host }}"
+          timeout_sec: 30

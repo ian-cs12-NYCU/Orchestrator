@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# 虛擬環境
+.venv/
+venv/
+ENV/
+env/
+
+# uv
+.uv/
+uv.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Orchestrator 特定
+orchestrator/generated/
+orchestrator/runs/
+*.log
+
+# 臨時文件
+*.tmp
+*.bak
+.DS_Store
+
+# 配置文件（如果包含敏感信息）
+# orchestrator/parent.yaml
+
+# 測試
+.pytest_cache/
+.coverage
+htmlcov/
