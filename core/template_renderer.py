@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any, Dict
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
-from ..plugins.filters import get_custom_filters
+from plugins.filters import get_custom_filters
 
 
 class TemplateRenderer:

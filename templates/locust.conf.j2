@@ -1,0 +1,30 @@
+# Locust 配置文件 (INI format)
+# 由 Orchestrator 自動生成
+
+# ------------------------
+# NOTICE: Don't USE HTTPS
+# ------------------------
+host = {{ vars.host }}
+
+# 總用戶數 (所有 class 的總和)
+users = {{ (vars.social_users | int) + (vars.video_users | int) + (vars.dns_users | int) + (vars.attacker | default(0) | int) }}
+spawn-rate = {{ vars.spawn_rate }}
+
+# ------- Web UI Settings -------
+{% if vars.headless %}
+headless = true
+autostart = true
+{% else %}
+headless = false
+autostart = false
+{% endif %}
+
+web-host = {{ vars.web_host | default('0.0.0.0') }}
+web-port = {{ vars.web_port | default(8089) }}
+run-time = {{ vars.run_time }}
+stop-timeout = {{ vars.stop_timeout | default('30s') }}
+
+locustfile = {{ vars.locustfile }}
+
+# Use an external JSON file to avoid inline parsing/escaping issues
+config-users = {{ vars.config_users_file }}

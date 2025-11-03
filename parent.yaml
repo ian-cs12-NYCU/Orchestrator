@@ -7,7 +7,8 @@ global:
 templates:
   packet_rusher: templates/packet_rusher.j2
   monitor: templates/monitor.j2
-  locust_env: templates/locust.env.j2
+  locust_conf: templates/locust.conf.j2
+  locust_config_users: templates/locust_config_users.json.j2
 
 computed:
   ue_pool:
@@ -15,12 +16,7 @@ computed:
     args:
       start: 10.60.0.1
       count: 254
-  monitor_ifaces:
-    fn: concat_list
-    args:
-      items:
-        - "{{ services.packet_rusher.vars.ifname }}"
-        - n6uplink0
+
 
 services:
   packet_rusher:
@@ -47,7 +43,9 @@ services:
     template: monitor
     output: generated/monitor.yaml
     vars:
-      ifaces: "{{ computed.monitor_ifaces }}"
+      ifaces:
+        - val0000000001
+        - n6uplink0
       interval_ms: 500
       extra_args: ""
     exec:
@@ -62,27 +60,37 @@ services:
         - packet_rusher
       conditions:
         - type: iface_up
-          ifname: "{{ services.packet_rusher.vars.ifname }}"
+          ifname: val0000000001
           timeout_sec: 60
 
   locust:
-    template: locust_env
-    output: generated/locust.env
+    template: locust_conf
+    output: generated/locust.conf
     vars:
-      users: 50
-      spawn_rate: 20
-      run_time: "30m"
       host: "http://{{ env.DN_SERVER }}"
+      spawn_rate: 10
+      headless: false
+      web_host: "0.0.0.0"
+      web_port: 8089
+      run_time: "30m"
+      stop_timeout: "30s"
+      locustfile: "{{ global.workdir }}/locustfile.py"
+      config_users_file: "{{ global.workdir }}/profiles/config-users.json"
+      # 用戶分佈
+      social_users: 15
+      video_users: 30
+      dns_users: 15
+      dns_server: "10.201.0.180"
+      dns_port: 53
     exec:
       cmd:
         - /home/vagrant/.venv/bin/locust
         - -f
-        - "{{ global.workdir }}/locustfile.py"
-        - --host
-        - "{{ services.locust.vars.host }}"
-        - --headless
+        - "{{ services.locust.vars.locustfile }}"
+        - --config
+        - "{{ services.locust.output }}"
       vrf: true
-      env_from_file: "{{ services.locust.output }}"
+      env: {}
     start_when:
       depends_on:
         - packet_rusher
@@ -92,3 +100,18 @@ services:
         - type: http_ready
           url: "{{ services.locust.vars.host }}"
           timeout_sec: 30
+  
+  locust_config_users:
+    template: locust_config_users
+    output: generated/profiles/config-users.json
+    vars:
+      host: "http://{{ env.DN_SERVER }}"
+      social_users: 15
+      video_users: 30
+      dns_users: 15
+      dns_server: "10.201.0.180"
+      dns_port: 53
+    exec: {}
+    start_when:
+      depends_on: []
+      conditions: []

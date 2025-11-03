@@ -1,7 +1,7 @@
 """ConditionEngine: 判斷啟動時機，處理 depends_on 和 conditions。"""
 
 from typing import Any, Dict, List, Optional
-from ..plugins.conditions import check_condition
+from plugins.conditions import check_condition
 
 
 class ConditionEngine:

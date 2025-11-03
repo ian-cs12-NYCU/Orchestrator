@@ -1,0 +1,17 @@
+[
+  {
+    "user_class_name": "SocialUser",
+    "host": "{{ vars.host }}",
+    "target_server_count": {{ vars.social_users }}
+  },
+  {
+    "user_class_name": "VideoUser",
+    "target_server_count": {{ vars.video_users }}
+  },
+  {
+    "user_class_name": "DnsLoad",
+    "dns_server": "{{ vars.dns_server }}",
+    "dns_port": {{ vars.dns_port | default(53) }},
+    "target_server_count": {{ vars.dns_users }}
+  }
+]

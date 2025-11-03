@@ -151,6 +151,64 @@ def from_json(s: str) -> Any:
     return json.loads(s)
 
 
+def calculate_locust_users(
+    benign_user: int,
+    attacker: int,
+    user_weights: List[int]
+) -> Dict[str, Any]:
+    """根據 benign_user（PacketRusher interface 數量）和 weight 計算各類用戶數量。
+    
+    權重代表每個 user class 相對於 benign_user 的倍數關係。
+    例如：benign_user=30, weights=[1,2,1] 代表：
+    - social 使用 1 倍 = 30 * (1/2) = 15 users
+    - video 使用 2 倍 = 30 * (2/2) = 30 users  
+    - dns 使用 1 倍 = 30 * (1/2) = 15 users
+    - total = 15 + 30 + 15 = 60 users
+    
+    Args:
+        benign_user: PacketRusher interface 數量（基準值）
+        attacker: 攻擊者數量
+        user_weights: 用戶類型的權重列表 [social, video, dns]
+        
+    Returns:
+        包含各類用戶數量的字典
+    """
+    # 找到最大權重作為基準
+    max_weight = max(user_weights)
+    
+    # 計算各類用戶數量（相對於最大權重）
+    # benign_user 對應最大權重，其他按比例縮放
+    social_users = int(benign_user * user_weights[0] / max_weight)
+    video_users = int(benign_user * user_weights[1] / max_weight)
+    dns_users = int(benign_user * user_weights[2] / max_weight)
+    
+    # 總 locust users = 所有 user class 的總和
+    total_benign_users = social_users + video_users + dns_users
+    total_users = total_benign_users + attacker
+    
+    return {
+        'social_users': social_users,
+        'video_users': video_users,
+        'dns_users': dns_users,
+        'attacker': attacker,
+        'total_users': total_users,
+        'benign_users': total_benign_users
+    }
+
+
+def calculate_spawn_rate(total_users: int, spawn_rate_per_sec: int) -> int:
+    """計算 Locust spawn-rate（每秒生成用戶數）。
+    
+    Args:
+        total_users: 總用戶數
+        spawn_rate_per_sec: 期望每秒生成的用戶數
+        
+    Returns:
+        spawn-rate 值
+    """
+    return spawn_rate_per_sec
+
+
 def get_custom_filters() -> Dict[str, Any]:
     """獲取所有自訂過濾器的字典。
     
@@ -167,4 +225,6 @@ def get_custom_filters() -> Dict[str, Any]:
         'to_json': to_json,
         'from_yaml': from_yaml,
         'from_json': from_json,
+        'calculate_locust_users': calculate_locust_users,
+        'calculate_spawn_rate': calculate_spawn_rate,
     }

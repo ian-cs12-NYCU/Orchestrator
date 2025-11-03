@@ -4,7 +4,7 @@ import copy
 from typing import Any, Dict
 from jinja2 import Environment, Template, StrictUndefined
 
-from ..plugins.filters import get_custom_filters
+from plugins.filters import get_custom_filters
 
 
 class ValueResolver:

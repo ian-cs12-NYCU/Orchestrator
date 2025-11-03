@@ -1,0 +1,20 @@
+[
+  {
+    "user_class_name": "SocialUser",
+    "weight": 1,
+    "host": "http://10.201.0.123",
+    "target_server_count": 15
+  },
+  {
+    "user_class_name": "VideoUser",
+    "weight": 2,
+    "target_server_count": 30
+  },
+  {
+    "user_class_name": "DnsLoad",
+    "weight": 1,
+    "dns_server": "10.201.0.180",
+    "dns_port": 53,
+    "target_server_count": 15
+  }
+]
